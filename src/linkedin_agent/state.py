@@ -6,3 +6,4 @@ class state(TypedDict):
     feedback : str
     revisions : int
     passed : bool
+    notes : str
