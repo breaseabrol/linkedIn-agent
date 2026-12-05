@@ -1,6 +1,6 @@
 from typing import TypedDict
 
-class state(TypedDict):
+class State(TypedDict):
     topic : str
     draft : str
     feedback : str
