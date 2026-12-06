@@ -20,9 +20,13 @@ def critic_node(state: State, llm) -> dict:
 
     try:
         data = json.loads(reply.content)
+        claims = [str(c) for c in data["unsupported_claims"]]
         score = int(data["score"])
         feedback = str(data.get("feedback", ""))
     except (ValueError, KeyError, TypeError):
         return {"passed": False, "feedback": "The critique could not be read."}
 
-    return {"passed": score >= PASS_SCORE, "feedback": feedback}
+    if claims:
+        feedback += " Remove or correct these unsupported claims: " + "; ".join(claims)
+
+    return {"passed": score >= PASS_SCORE and not claims, "feedback": feedback}
