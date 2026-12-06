@@ -7,3 +7,4 @@ class State(TypedDict):
     revisions : int
     passed : bool
     notes : str
+    decision : str
