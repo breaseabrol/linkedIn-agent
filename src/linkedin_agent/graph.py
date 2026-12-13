@@ -25,6 +25,10 @@ def after_rules(state: State):
         return "critic"
     return retry_or_stop(state)
 
+def after_approval(state: State):
+    if state["decision"] == "edit":
+        return "rules"
+    return END
 
 def after_critic(state: State):
     if state["passed"]:
@@ -40,9 +44,9 @@ def build_graph():
 
     builder.add_edge(START, "writer")
     builder.add_edge("writer", "rules")
-    builder.add_edge("approval", END)
     builder.add_conditional_edges("rules", after_rules, ["critic", "writer", "approval"])
     builder.add_conditional_edges("critic", after_critic, ["writer", "approval"])
+    builder.add_conditional_edges("approval", after_approval, ["rules", END])
 
     conn = sqlite3.connect(DB_PATH, check_same_thread=False)
     return builder.compile(checkpointer=SqliteSaver(conn))
