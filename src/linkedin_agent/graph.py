@@ -1,6 +1,6 @@
 from functools import partial
 from pathlib import Path
-from langgraph.checkpoint.memory import InMemorySaver
+from langgraph.checkpoint.sqlite import SqliteSaver
 from langgraph.graph import END, START, StateGraph
 from linkedin_agent.state import State
 from linkedin_agent.services.llm import get_writer, get_critic
@@ -9,6 +9,10 @@ from linkedin_agent.nodes.critic import critic_node
 from linkedin_agent.config import MAX_REVISIONS
 from linkedin_agent.nodes.rules import rules_node
 from linkedin_agent.nodes.approval import approval_node
+import sqlite3
+
+
+DB_PATH = Path(__file__).resolve().parents[2] / "checkpoints.db"
 
 def retry_or_stop(state: State):
     if state["revisions"] < MAX_REVISIONS:
@@ -40,7 +44,8 @@ def build_graph():
     builder.add_conditional_edges("rules", after_rules, ["critic", "writer", "approval"])
     builder.add_conditional_edges("critic", after_critic, ["writer", "approval"])
 
-    return builder.compile(checkpointer=InMemorySaver())
+    conn = sqlite3.connect(DB_PATH, check_same_thread=False)
+    return builder.compile(checkpointer=SqliteSaver(conn))
 
 if __name__ == "__main__":
     from dotenv import load_dotenv
