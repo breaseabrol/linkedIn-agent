@@ -31,7 +31,13 @@ def test_critic_fail_at_limit_goes_to_approval():
 def test_edit_goes_back_to_rules():
     assert after_approval({"decision": "edit"}) == "rules"
 
+def test_approve_goes_to_publisher():
+    assert after_approval({"decision": "approve"}) == "publisher"
 
-def test_approve_and_reject_end():
-    assert after_approval({"decision": "approve"}) == END
+
+def test_reject_ends():
     assert after_approval({"decision": "reject"}) == END
+
+
+def test_missing_decision_ends():
+    assert after_approval({}) == END
