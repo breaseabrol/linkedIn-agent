@@ -1,5 +1,7 @@
 from dotenv import load_dotenv
 from langgraph.types import Command
+import sys
+import uuid
 
 from linkedin_agent.graph import build_graph
 
@@ -7,24 +9,30 @@ from linkedin_agent.graph import build_graph
 def main():
     load_dotenv()
     graph = build_graph()
-    config = {"configurable": {"thread_id": "post-1"}}
+    thread_id = sys.argv[1] if len(sys.argv) > 1 else str(uuid.uuid4())
+    config = {"configurable": {"thread_id": thread_id}}
+    print("Thread ID:", thread_id)
 
-    result = graph.invoke(
-        {
-            "topic": "What I learned setting up CI for a side project",
-            "notes": "My CI runs kept failing because the workflow file was empty. "
-                     "After I filled it in, the pipeline passed.",
-        },
-        config,                      # needed here
-    )
+    state = graph.get_state(config)
 
-    print(result["draft"])
-    print("Passed checks:", result["passed"], "|", result["feedback"])
+    if state.next:                       # paused run found: resume it
+        values = state.values
+    else:                                # no paused run: start a new one
+        values = graph.invoke(
+            {
+                "topic": "What I learned setting up CI for a side project",
+                "notes": "My CI runs kept failing because the workflow file was empty. "
+                         "After I filled it in, the pipeline passed.",
+            },
+            config,
+        )
+
+    print(values["draft"])
+    print("Passed checks:", values["passed"], "|", values["feedback"])
 
     answer = input("approve or reject? ")
-    result = graph.invoke(Command(resume=answer), config)   # and here
+    result = graph.invoke(Command(resume=answer), config)
     print("Decision:", result["decision"])
 
-
 if __name__ == "__main__":
-    main()
+       main()
