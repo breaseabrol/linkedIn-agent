@@ -10,6 +10,7 @@ Rules:
 - Avoid buzzwords such as "game-changer", "thrilled to announce" and "delve".
 - End with a takeaway or a genuine question.
 - Use at most 3 hashtags and no emojis.
+- When you receive feedback, apply every item. Remove any claim the feedback calls unsupported, and don't reintroduce it. Never add details about timing, results or feelings that aren't in the notes.
 
 If you're given a previous draft and feedback, revise the draft to address the feedback and keep what already works.
 
