@@ -30,8 +30,11 @@ def main():
     print(values["draft"])
     print("Passed checks:", values["passed"], "|", values["feedback"])
 
-    answer = input("approve or reject? ")
-    result = graph.invoke(Command(resume=answer), config)
+    choice = input("approve, reject or edit? ").strip().lower()
+    resume = {"decision": choice}
+    if choice == "edit":
+        resume["draft"] = input("Paste your edited draft on one line: ")
+    result = graph.invoke(Command(resume=resume), config)
     print("Decision:", result["decision"])
 
 if __name__ == "__main__":
