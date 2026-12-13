@@ -8,3 +8,4 @@ class State(TypedDict):
     passed : bool
     notes : str
     decision : str
+    post_id: str
